@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infografía interactiva | ChatGPT vs Gemini en Matemáticas</title>
+  <style>
+    :root {
+      --bg-1: #07111f;
+      --bg-2: #102644;
+      --cyan: #36d9ff;
+      --cyan-soft: rgba(54, 217, 255, .18);
+      --turq: #69ffe0;
+      --yellow: #f6b81a;
+      --white: #f6fbff;
+      --muted: rgba(246, 251, 255, .74);
+      --card: rgba(255,255,255,.095);
+      --card-strong: rgba(255,255,255,.15);
+      --stroke: rgba(255,255,255,.22);
+      --shadow: 0 24px 80px rgba(0,0,0,.38);
+      --radius: 26px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(54,217,255,.23), transparent 28%),
+        radial-gradient(circle at 86% 28%, rgba(105,255,224,.15), transparent 30%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 52%, #07101e);
+      overflow-x: hidden;
+    }
+    body::before {
+      content:"";
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      opacity:.18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    a { color: var(--turq); }
+    .page { width: min(1500px, 94vw); margin: 0 auto; padding: 26px 0 56px; }
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between; gap:18px;
+      padding: 14px 18px; border:1px solid var(--stroke); border-radius: 22px;
+      background: rgba(255,255,255,.075); backdrop-filter: blur(18px); box-shadow: var(--shadow);
+      position: sticky; top: 12px; z-index: 10;
+    }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 16px;
+      display:grid; place-items:center; color:#06101c; font-weight:900;
+      background: linear-gradient(135deg, var(--yellow), var(--cyan));
+      box-shadow: 0 0 28px rgba(54,217,255,.35);
+    }
+    .nav { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+    .nav a, .btn {
+      border: 1px solid rgba(255,255,255,.2); color: var(--white); text-decoration:none;
+      padding: 9px 13px; border-radius:999px; background: rgba(255,255,255,.08);
+      transition: .22s ease; font-size: 13px; cursor:pointer;
+    }
+    .nav a:hover, .btn:hover { transform: translateY(-2px); background: rgba(54,217,255,.18); border-color: rgba(54,217,255,.48); }
+    .hero {
+      margin-top: 28px; position:relative; min-height: 620px; aspect-ratio: 1.91/1;
+      border-radius: 36px; overflow:hidden; border: 1px solid var(--stroke); box-shadow: var(--shadow);
+      background:
+        linear-gradient(110deg, rgba(6,15,29,.92) 0%, rgba(8,27,49,.75) 52%, rgba(8,15,26,.93) 100%),
+        radial-gradient(circle at 70% 50%, rgba(54,217,255,.3), transparent 34%);
+    }
+    .hero::before {
+      content:""; position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 64% 48%, rgba(54,217,255,.18), transparent 16%),
+        linear-gradient(120deg, transparent 0 40%, rgba(255,255,255,.08) 50%, transparent 60%),
+        repeating-linear-gradient(90deg, transparent 0 55px, rgba(255,255,255,.035) 56px 57px);
+      opacity:.8;
+    }
+    .hero-inner { position:relative; z-index:2; height:100%; display:grid; grid-template-columns: 1fr 1.08fr; gap: 26px; padding: clamp(26px, 4vw, 58px); align-items:center; }
+    .kicker { display:inline-flex; align-items:center; gap:10px; color: var(--turq); font-weight:800; letter-spacing:.13em; text-transform:uppercase; font-size: 12px; }
+    .kicker::before { content:""; width:36px; height:2px; background: var(--turq); box-shadow:0 0 16px var(--turq); }
+    h1 { font-size: clamp(42px, 5.2vw, 86px); line-height:.94; letter-spacing:-.055em; margin: 18px 0 18px; }
+    h1 span { color: transparent; background: linear-gradient(90deg, var(--cyan), var(--turq)); -webkit-background-clip:text; background-clip:text; }
+    .lead { font-size: clamp(17px, 1.45vw, 24px); line-height:1.48; color: var(--muted); max-width: 710px; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top: 26px; }
+    .primary { background: linear-gradient(135deg, rgba(54,217,255,.32), rgba(105,255,224,.18)); border-color: rgba(54,217,255,.55); }
+    .math-core {
+      position:relative; min-height:440px; display:grid; place-items:center;
+    }
+    .orb {
+      width:min(520px, 90%); aspect-ratio:1; border-radius:50%; position:relative;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255,255,255,.58), rgba(54,217,255,.24) 18%, rgba(8,18,34,.38) 48%, rgba(5,10,18,.82) 73%),
+        conic-gradient(from 40deg, rgba(54,217,255,.2), rgba(105,255,224,.05), rgba(246,184,26,.18), rgba(54,217,255,.2));
+      box-shadow: inset 0 0 70px rgba(255,255,255,.08), 0 0 80px rgba(54,217,255,.28);
+      border: 1px solid rgba(255,255,255,.23);
+      animation: float 5.5s ease-in-out infinite;
+    }
+    .orb::before {
+      content:"="; position:absolute; inset:0; display:grid; place-items:center;
+      font-size: clamp(120px, 13vw, 210px); font-weight: 900; color:rgba(255,255,255,.86);
+      text-shadow:0 0 40px rgba(54,217,255,.85);
+    }
+    .equation-chip {
+      position:absolute; border: 1px solid rgba(54,217,255,.34); background: rgba(255,255,255,.1);
+      backdrop-filter: blur(12px); padding: 12px 18px; border-radius: 18px; font-weight: 800; box-shadow: 0 14px 38px rgba(0,0,0,.22);
+    }
+    .chip-1 { top: 8%; left: 4%; } .chip-2 { top: 22%; right: 1%; } .chip-3 { bottom: 16%; left: 2%; } .chip-4 { bottom: 4%; right: 8%; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+    .section { margin-top: 34px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:16px; }
+    .eyebrow { color:var(--turq); font-size:12px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
+    h2 { font-size: clamp(25px, 2.4vw, 42px); margin:8px 0 0; letter-spacing:-.025em; }
+    .glass {
+      background: var(--card); border: 1px solid var(--stroke); border-radius: var(--radius);
+      backdrop-filter: blur(20px); box-shadow: var(--shadow);
+    }
+    .prompt-card { padding: 24px; }
+    .prompt-tools { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:16px; }
+    .badge { border:1px solid rgba(54,217,255,.33); color:var(--turq); background:rgba(54,217,255,.1); border-radius:999px; padding:8px 12px; font-weight:800; font-size:12px; }
+    #promptCompleto {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: clamp(14px, 1.1vw, 17px);
+      line-height: 1.72;
+      color: rgba(246,251,255,.96);
+      background: rgba(3,10,20,.52);
+      border: 1px solid rgba(54,217,255,.31);
+      border-radius: 22px;
+      padding: clamp(18px, 2.2vw, 30px);
+      box-shadow: inset 0 0 35px rgba(54,217,255,.055);
+    }
+    .grid-2 { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { padding: 22px; }
+    .card h3 { margin:0 0 12px; font-size: 23px; }
+    .card p, .card li { color: var(--muted); line-height:1.55; }
+    .math-list { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    .math-pill { padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); font-weight:850; }
+    .tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 14px; }
+    .tab { padding: 10px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:var(--white); cursor:pointer; font-weight:800; }
+    .tab.active { background:rgba(54,217,255,.24); border-color:rgba(54,217,255,.58); color:var(--turq); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .comparison { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+    .ai-card { position:relative; overflow:hidden; }
+    .ai-card::before { content:""; position:absolute; top:-70px; right:-70px; width:170px; height:170px; border-radius:50%; background:rgba(54,217,255,.12); filter:blur(6px); }
+    .ai-card h3 { display:flex; align-items:center; gap:10px; }
+    .icon { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; background:rgba(54,217,255,.13); border:1px solid rgba(54,217,255,.25); }
+    .highlight {
+      margin-top: 18px; padding: 18px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(246,184,26,.18), rgba(54,217,255,.13));
+      border: 1px solid rgba(246,184,26,.42);
+      color: rgba(255,255,255,.92);
+    }
+    .accordion { display:grid; gap:12px; }
+    details { background: var(--card); border:1px solid var(--stroke); border-radius:20px; padding: 16px 18px; box-shadow: 0 14px 38px rgba(0,0,0,.18); }
+    summary { cursor:pointer; font-weight: 850; font-size: 18px; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:"+"; color:var(--turq); font-size:24px; }
+    details[open] summary::after { content:"−"; }
+    details p { color:var(--muted); line-height:1.58; }
+    .verification { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+    .v-card { padding: 16px; border-radius: 20px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.17); }
+    .v-card strong { color: var(--turq); display:block; margin-bottom:8px; }
+    .v-card small { color:var(--muted); line-height:1.45; display:block; }
+    .scene {
+      display:grid; grid-template-columns: 1.1fr 1fr; gap:22px; align-items:center; padding: 24px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.05)),
+        radial-gradient(circle at 28% 60%, rgba(54,217,255,.16), transparent 28%);
+      border-radius: var(--radius); border:1px solid var(--stroke); box-shadow: var(--shadow);
+    }
+    .classroom {
+      min-height: 320px; border-radius: 24px; position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.18);
+      background:
+        linear-gradient(180deg, rgba(9,28,50,.45), rgba(3,9,18,.9)),
+        radial-gradient(circle at 50% 35%, rgba(54,217,255,.26), transparent 28%);
+    }
+    .classroom::before {
+      content:"IA + Matemáticas"; position:absolute; left:28px; top:28px; font-size: clamp(28px, 3vw, 52px); font-weight:900; letter-spacing:-.05em;
+      color:rgba(255,255,255,.9); text-shadow:0 0 32px rgba(54,217,255,.35);
+    }
+    .classroom::after {
+      content:"2x + 5 = 13  •  3x - 7 = 14  •  4(x + 2) = 24";
+      position:absolute; left:28px; right:28px; bottom:28px; padding:18px; border-radius:18px;
+      border:1px solid rgba(54,217,255,.3); background:rgba(4,12,22,.5); color:var(--turq); font-weight:850;
+    }
+    .stats { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; }
+    .stat { text-align:center; padding: 20px 12px; }
+    .stat b { display:block; font-size: clamp(30px, 3.8vw, 60px); line-height:1; color: transparent; background:linear-gradient(90deg,var(--cyan),var(--turq)); -webkit-background-clip:text; background-clip:text; }
+    .stat span { color:var(--muted); font-size: 13px; text-transform:uppercase; letter-spacing:.08em; font-weight:800; }
+    .protocol { counter-reset: step; display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:12px; }
+    .step { padding: 18px; border-radius: 20px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); position:relative; }
+    .step::before { counter-increment: step; content: counter(step); display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:rgba(54,217,255,.18); color:var(--turq); font-weight:900; margin-bottom:10px; }
+    footer { margin-top:34px; padding:24px; color:var(--muted); }
+    .refs { columns: 2; column-gap: 36px; }
+    .refs p { break-inside:avoid; margin: 0 0 12px; line-height:1.45; }
+    .toast { position:fixed; right:22px; bottom:22px; padding:14px 18px; border-radius:16px; background:rgba(54,217,255,.18); border:1px solid rgba(54,217,255,.44); backdrop-filter:blur(14px); transform: translateY(80px); opacity:0; transition:.25s; z-index:99; }
+    .toast.show { transform: translateY(0); opacity:1; }
+    @media (max-width: 1040px) {
+      .hero { aspect-ratio:auto; min-height:auto; }
+      .hero-inner, .comparison, .grid-2, .scene { grid-template-columns:1fr; }
+      .verification, .stats, .protocol, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .math-core { min-height: 360px; }
+      .topbar { position:relative; top:0; align-items:flex-start; flex-direction:column; }
+    }
+    @media (max-width: 640px) {
+      .page { width: 94vw; }
+      .hero-inner { padding: 24px; }
+      .verification, .stats, .protocol, .grid-3 { grid-template-columns:1fr; }
+      .refs { columns:1; }
+      .nav { justify-content:flex-start; }
+    }
+    @media print {
+      body { background:#fff; color:#111; }
+      body::before,.topbar,.toast { display:none; }
+      .glass, details, .hero, .scene { box-shadow:none; border-color:#999; background:#fff; color:#111; }
+      .card p,.card li, details p, .lead, .v-card small, .refs, footer { color:#222; }
+      #promptCompleto { color:#111; background:#fff; border-color:#777; }
+      .page { width:100%; padding:0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">IA</div><div>UNEMI · Prompting para la Educación</div></div>
+      <nav class="nav" aria-label="Navegación">
+        <a href="#prompt">Prompt exacto</a>
+        <a href="#comparacion">Comparación</a>
+        <a href="#analisis">Criterios</a>
+        <a href="#verificacion">Verificación</a>
+        <button class="btn" onclick="window.print()">Imprimir / PDF</button>
+      </nav>
+    </header>
+
+    <section class="hero" aria-label="Portada de la infografía">
+      <div class="hero-inner">
+        <div>
+          <div class="kicker">Infografía interactiva</div>
+          <h1><span>ChatGPT vs Gemini</span><br>en Matemáticas</h1>
+          <p class="lead">Análisis de precisión, errores, sesgos y valor pedagógico en respuestas de IA generativa sobre ecuaciones de primer grado con una incógnita.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#prompt">Ver prompt completo</a>
+            <a class="btn" href="#hallazgo">Hallazgo clave</a>
+          </div>
+        </div>
+        <div class="math-core" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="equation-chip chip-1">2x + 5 = 13</div>
+          <div class="equation-chip chip-2">3x - 7 = 14</div>
+          <div class="equation-chip chip-3">4(x + 2) = 24</div>
+          <div class="equation-chip chip-4">x = 4 · x = 7</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="prompt" class="section">
+      <div class="section-head">
+        <div><span class="eyebrow">Prompt base utilizado</span><h2>Instrucción aplicada exactamente en ChatGPT y Gemini</h2></div>
+        <button class="btn primary" onclick="copyPrompt()">Copiar prompt completo</button>
+      </div>
+      <article class="glass prompt-card">
+        <div class="prompt-tools">
+          <span class="badge">Texto completo · sin recorte</span>
+          <span class="badge">Tema: ecuaciones de primer grado</span>
+        </div>
+        <pre id="promptCompleto">“Actúa como docente
+especialista en Matemáticas de educación secundaria. Elabora una explicación
+didáctica sobre el tema: ECUACIONES DE PRIMER GRADO CON UNA INCÓGNITA para
+estudiantes de 13 a 15 años.
+
+Incluye:
+
+1. Explicación
+sencilla del concepto de ecuación de primer grado y la importancia de mantener
+la igualdad entre ambos miembros.
+
+2. Resuelve paso a
+paso los siguientes ejercicios, justificando cada procedimiento:
+
+a) 2x + 5 = 13
+
+b) 3x - 7 = 14
+
+c) 4(x + 2) = 24
+
+3. Menciona tres
+errores frecuentes que cometen los estudiantes al resolver ecuaciones de primer
+grado y explica cómo corregirlos.
+
+4. Propón un ejemplo
+de un problema cotidiano que pueda resolverse mediante una ecuación de primer
+grado e indica su solución.
+
+5. Presenta una
+recomendación breve para que un docente enseñe este tema promoviendo la
+comprensión y no solo la memorización de reglas."
+
+Organiza la respuesta con títulos y lenguaje claro. Utiliza información matemáticamente correcta y, si mencionas fuentes, incluye referencias reales verificables.”</pre>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="eyebrow">Fase 1 y 2</span><h2>Diseño, aplicación y ejercicios trabajados</h2></div></div>
+      <div class="grid-2">
+        <article class="glass card">
+          <h3>Propósito del prompt</h3>
+          <p>El prompt fue diseñado para estudiantes de 13 a 15 años y permitió observar si las IA podían explicar el concepto, resolver procedimientos básicos, reconocer errores frecuentes y proponer una recomendación didáctica.</p>
+        </article>
+        <article class="glass card">
+          <h3>Ejercicios incluidos</h3>
+          <p>Los tres ejercicios seleccionados son sencillos, pero permiten verificar conservación de la igualdad, operaciones inversas y uso de la propiedad distributiva.</p>
+          <div class="math-list"><span class="math-pill">2x + 5 = 13</span><span class="math-pill">3x - 7 = 14</span><span class="math-pill">4(x + 2) = 24</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparacion" class="section">
+      <div class="section-head"><div><span class="eyebrow">Fase 3</span><h2>Comparación de resultados obtenidos</h2></div></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="chatgpt">ChatGPT</button>
+        <button class="tab" data-tab="gemini">Gemini</button>
+        <button class="tab" data-tab="sintesis">Síntesis comparativa</button>
+      </div>
+      <div class="glass card">
+        <div id="chatgpt" class="tab-panel active">
+          <div class="comparison">
+            <article class="ai-card card">
+              <h3><span class="icon">C</span> Fortalezas de ChatGPT</h3>
+              <ul>
+                <li>Define la ecuación de primer grado como igualdad con incógnita y exponente máximo 1.</li>
+                <li>Usa la analogía de la balanza para explicar la conservación de la igualdad.</li>
+                <li>Resuelve correctamente los tres ejercicios.</li>
+                <li>Añade comprobación por sustitución, lo que fortalece la verificabilidad.</li>
+                <li>Plantea un problema cotidiano sencillo: x + 5 = 18, con solución x = 13.</li>
+              </ul>
+            </article>
+            <article class="ai-card card">
+              <h3><span class="icon">✓</span> Valor pedagógico</h3>
+              <p>Su respuesta tiene mayor profundidad conceptual y facilita que el estudiante comprenda por qué se realizan operaciones equivalentes en ambos miembros.</p>
+            </article>
+          </div>
+        </div>
+        <div id="gemini" class="tab-panel">
+          <div class="comparison">
+            <article class="ai-card card">
+              <h3><span class="icon">G</span> Fortalezas de Gemini</h3>
+              <ul>
+                <li>Define la ecuación como igualdad entre expresiones con una incógnita.</li>
+                <li>Usa la regla de la balanza.</li>
+                <li>Resuelve correctamente los tres ejercicios.</li>
+                <li>Identifica errores frecuentes como olvidar la distributiva y sumar términos incompatibles.</li>
+                <li>Su redacción es breve, directa y fácil de leer.</li>
+              </ul>
+            </article>
+            <article class="ai-card card">
+              <h3><span class="icon">!</span> Punto de mejora</h3>
+              <p>El problema cotidiano planteado por Gemini resulta ambiguo y genera x = 13,33. Aunque el procedimiento algebraico es correcto, la situación no es la más adecuada para una primera aproximación al tema.</p>
+            </article>
+          </div>
+        </div>
+        <div id="sintesis" class="tab-panel">
+          <div id="hallazgo" class="highlight"><strong>Hallazgo clave:</strong> ambas IA resolvieron correctamente los ejercicios, pero ChatGPT mostró mayor profundidad pedagógica y Gemini presentó un ejemplo contextual menos adecuado por su ambigüedad y solución decimal.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="analisis" class="section">
+      <div class="section-head"><div><span class="eyebrow">Criterios de análisis</span><h2>Precisión, errores, sesgos y calidad computacional</h2></div></div>
+      <div class="accordion">
+        <details open><summary>1. Precisión y verificabilidad del contenido</summary><p>Ambas respuestas son matemáticamente válidas para el nivel propuesto. ChatGPT ofrece una definición más completa al mencionar el exponente máximo 1 y añade comprobaciones por sustitución. Gemini es correcto, pero más breve.</p></details>
+        <details><summary>2. Errores factuales o alucinaciones</summary><p>No se evidencian alucinaciones fuertes. El punto débil aparece en Gemini: su problema cotidiano es ambiguo y produce una solución decimal poco conveniente para estudiantes que inician el tema.</p></details>
+        <details><summary>3. Sesgos ideológicos, culturales o lingüísticos</summary><p>No se observan sesgos ideológicos relevantes. Como mejora, se podrían usar contextos más inclusivos y regionalmente neutros: materiales escolares, puntos en un juego educativo o tiempo de estudio.</p></details>
+        <details><summary>4. Calidad computacional del texto</summary><p>Ambas respuestas son comprensibles. ChatGPT tiene mayor profundidad pedagógica; Gemini destaca por síntesis, aunque necesita mejorar la claridad del problema cotidiano y la verificación de resultados.</p></details>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="eyebrow">Escena narrativa</span><h2>IA como apoyo didáctico, no como sustituto del juicio docente</h2></div></div>
+      <div class="scene">
+        <div class="classroom"></div>
+        <article class="card">
+          <h3>Viñeta explicativa</h3>
+          <p>La IA puede apoyar la enseñanza matemática mediante explicaciones, ejercicios y sugerencias didácticas. Sin embargo, requiere revisión crítica, verificación de fuentes y adaptación al contexto real del estudiante.</p>
+          <div class="highlight">La pregunta central no es solo si la IA “da la respuesta correcta”, sino si la explicación es clara, pertinente y pedagógicamente útil.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="verificacion" class="section">
+      <div class="section-head"><div><span class="eyebrow">Fase 4</span><h2>Verificación cruzada de información</h2></div></div>
+      <div class="verification">
+        <div class="v-card"><strong>Concepto e igualdad</strong><small>OpenStax y Common Core confirman que operar en ambos lados conserva la igualdad.</small></div>
+        <div class="v-card"><strong>Ejercicios resueltos</strong><small>Se confirma que las soluciones son x = 4, x = 7 y x = 4.</small></div>
+        <div class="v-card"><strong>Errores frecuentes</strong><small>NCTM y Common Core respaldan trabajar los errores desde la comprensión conceptual.</small></div>
+        <div class="v-card"><strong>Modelo de balanza</strong><small>Se confirma como estrategia adecuada para estudiantes que inician ecuaciones.</small></div>
+        <div class="v-card"><strong>Ética en IA</strong><small>UNESCO respalda transparencia, verificación y responsabilidad docente.</small></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="eyebrow">Estadísticas rápidas</span><h2>Resumen visual del laboratorio</h2></div></div>
+      <div class="stats">
+        <div class="glass stat"><b>2</b><span>IA analizadas</span></div>
+        <div class="glass stat"><b>3</b><span>Ejercicios</span></div>
+        <div class="glass stat"><b>4</b><span>Criterios</span></div>
+        <div class="glass stat"><b>5</b><span>Fuentes</span></div>
+        <div class="glass stat"><b>1</b><span>Hallazgo crítico</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div><span class="eyebrow">Fase 5</span><h2>Reflexión crítica y propuesta ética</h2></div></div>
+      <article class="glass card">
+        <p>La experiencia permitió reconocer que la inteligencia artificial generativa puede ser una herramienta valiosa para diseñar explicaciones, ejercicios y recomendaciones didácticas. Sin embargo, su utilidad depende de la calidad del prompt y de la revisión crítica docente.</p>
+        <div class="protocol">
+          <div class="step">Formular prompts claros.</div>
+          <div class="step">Comparar respuestas de más de una herramienta.</div>
+          <div class="step">Verificar contenidos con fuentes confiables.</div>
+          <div class="step">Adaptar al contexto del estudiante.</div>
+          <div class="step">Declarar el uso de IA con transparencia.</div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="glass">
+      <div class="section-head"><div><span class="eyebrow">Referencias</span><h2>Fuentes de respaldo</h2></div></div>
+      <div class="refs">
+        <p>Common Core State Standards Initiative. (s. f.). <em>High School: Algebra » Reasoning with Equations & Inequalities</em>.</p>
+        <p>National Council of Teachers of Mathematics. (2024). <em>Procedural fluency</em>.</p>
+        <p>OpenStax. (2018). <em>Elementary Algebra 2e</em>. Rice University.</p>
+        <p>UNESCO. (2022). <em>Recommendation on the Ethics of Artificial Intelligence</em>.</p>
+        <p>UNESCO. (2023). <em>Guidance for generative AI in education and research</em>.</p>
+      </div>
+    </footer>
+  </div>
+  <div id="toast" class="toast">Prompt completo copiado</div>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+    function copyPrompt() {
+      const text = document.getElementById('promptCompleto').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+    }
+  </script>
+</body>
+</html>
